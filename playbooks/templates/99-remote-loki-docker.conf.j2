@@ -1,0 +1,27 @@
+# 99-remote-loki.conf (Docker hosts)
+# Forward all non-docker logs to Loki; drop docker container noise.
+
+# Drop logs from docker containers (example: when using syslog logging driver)
+# --- FILTER: do NOT forward container noise ---
+# Common culprits when Docker is present
+if ($programname == "dockerd") then stop
+if ($programname == "containerd") then stop
+if ($programname == "containerd-shim") then stop
+if ($programname == "runc") then stop
+# If Podman/K8s/etc is ever used, uncomment as needed:
+# if ($programname == "podman") then stop
+# if ($programname == "conmon") then stop
+# if ($programname == "kubelet") then stop
+
+# Forward everything else to Loki/Promtail syslog receiver
+*.* action(
+  type="omfwd"
+  target="{{ loki_syslog_host }}"
+  port="{{ loki_syslog_port }}"
+  protocol="tcp"
+  template="RSYSLOG_SyslogProtocol23Format"
+  KeepAlive="on"
+)
+
+# Keep FQDN so ct410 can relabel hostname → guest nicely
+$PreserveFQDN on

@@ -1,0 +1,14 @@
+- name: Install Grafana Alloy
+  hosts: node1
+  become: true
+
+  tasks:
+    - name: Install and configure Grafana Alloy
+      ansible.builtin.include_role:
+        name: grafana.grafana.alloy
+      vars:
+        alloy_config: |
+          logging {
+            level  = "info"
+            format = "logfmt"
+          }

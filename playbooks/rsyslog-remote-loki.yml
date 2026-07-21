@@ -1,0 +1,41 @@
+- name: Configure rsyslog to forward to Loki on Docker hosts (with container noise filter)
+  hosts: docker_hosts
+  become: yes
+  vars:
+    loki_syslog_host: "192.168.68.154"
+    loki_syslog_port: "1514"
+  tasks:
+    - name: Deploy Docker-aware 99-remote-loki.conf
+      ansible.builtin.template:
+        src: 99-remote-loki-docker.conf.j2
+        dest: /etc/rsyslog.d/99-remote-loki.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: restart rsyslog
+  handlers:
+  - name: restart rsyslog
+    ansible.builtin.service:
+      name: rsyslog
+      state: restarted
+
+- name: Configure rsyslog to forward to Loki on non-Docker hosts (no container filtering)
+  hosts: non_docker_hosts
+  become: yes
+  vars:
+    loki_syslog_host: "192.168.68.154"
+    loki_syslog_port: "1514"
+  tasks:
+    - name: Deploy non-Docker 99-remote-loki.conf
+      ansible.builtin.template:
+        src: 99-remote-loki-nondocker.conf.j2
+        dest: /etc/rsyslog.d/99-remote-loki.conf
+        owner: root
+        group: root
+        mode: "0644"
+      notify: restart rsyslog
+  handlers:
+  - name: restart rsyslog
+    ansible.builtin.service:
+      name: rsyslog
+      state: restarted

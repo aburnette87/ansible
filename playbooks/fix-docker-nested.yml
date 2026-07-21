@@ -1,0 +1,63 @@
+# /srv/ansible/playbooks/fix-docker-nested.yml
+- name: Fix Docker/containerd in nested LXC containers
+  hosts: docker_hosts
+  become: true
+
+  vars:
+    containerd_version: "1.7.28-0~debian.12~bookworm"
+    compose_dir: "/config"
+
+  tasks:
+    - name: Install specific containerd.io version (allow downgrade/lock-in)
+      apt:
+        name: "containerd.io={{ containerd_version }}"
+        state: present
+        allow_downgrade: yes
+
+    - name: Restart containerd and docker services
+      service:
+        name: "{{ item }}"
+        state: restarted
+      loop:
+        - containerd
+        - docker
+
+    - name: Sanity check Docker with hello-world
+      command: docker run --rm hello-world
+      register: hello_result
+      changed_when: false
+      failed_when: hello_result.rc != 0
+
+    - name: Bring compose stack up in /config
+      command: docker compose up -d
+      args:
+        chdir: "{{ compose_dir }}"
+      register: compose_result
+      changed_when: >
+        'Creating' in compose_result.stdout or
+        'Recreating' in compose_result.stdout or
+        'Starting' in compose_result.stdout
+
+    - name: Show running containers
+      command: docker ps
+      register: docker_ps
+      changed_when: false
+
+    - name: Print docker ps output
+      debug:
+        var: docker_ps.stdout_lines
+
+    - name: Write APT pin for containerd.io
+      copy:
+        dest: /etc/apt/preferences.d/containerd-pin
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          Package: containerd.io
+          Pin: version {{ containerd_version }}
+          Pin-Priority: 1001
+
+    - name: apt-get update after pinning containerd.io
+      apt:
+        update_cache: yes

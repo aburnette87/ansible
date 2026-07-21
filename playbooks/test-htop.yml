@@ -1,0 +1,11 @@
+- name: Install htop everywhere
+  hosts: all
+  gather_facts: yes
+  become: yes
+
+  tasks:
+    - name: Ensure htop is installed
+      ansible.builtin.apt:
+        name: htop
+        state: present
+        update_cache: yes

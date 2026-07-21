@@ -1,0 +1,37 @@
+- name: Ensure en_US.UTF-8 locale is generated and set
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  vars:
+    target_locale: "en_US.UTF-8"
+
+  tasks:
+    - name: Only run on Debian-family systems (Debian/Ubuntu/Proxmox, etc.)
+      ansible.builtin.meta: end_host
+      when: ansible_os_family != "Debian"
+
+    - name: Ensure locales package is installed
+      ansible.builtin.apt:
+        name: locales
+        state: present
+        update_cache: yes
+
+    - name: Ensure {{ target_locale }} is enabled in /etc/locale.gen
+      ansible.builtin.lineinfile:
+        path: /etc/locale.gen
+        regexp: '^#?\s*{{ target_locale }}\s+UTF-8'
+        line: '{{ target_locale }} UTF-8'
+        state: present
+      notify: run locale-gen
+
+    - name: Ensure default LANG is set in /etc/default/locale
+      ansible.builtin.lineinfile:
+        path: /etc/default/locale
+        regexp: '^LANG='
+        line: 'LANG={{ target_locale }}'
+        create: yes
+
+  handlers:
+    - name: run locale-gen
+      ansible.builtin.command: locale-gen

@@ -1,0 +1,130 @@
+all:
+  children:
+    proxmox_hosts:
+      hosts:
+        node1:
+          ansible_host: 192.168.68.101
+        node2:
+          ansible_host: 192.168.68.102
+        node3:
+          ansible_host: 192.168.68.103
+      vars:
+        ansible_user: root
+
+    guests:
+      children:
+        node1_guests:
+          hosts:
+            vm103:
+              ansible_host: 192.168.68.3
+              guest_name: pihole
+            ct110:
+              ansible_host: 192.168.68.10
+              guest_name: wireguard
+            ct120:
+              ansible_host: 192.168.68.20
+              guest_name: caddy
+            ct130:
+              ansible_host: 192.168.68.30
+              guest_name: mosquitto
+            ct131:
+              ansible_host: 192.168.68.31
+              guest_name: zigbee2mqtt
+            ct230:
+              ansible_host: 192.168.68.230
+              guest_name: wikijs
+            ct300:
+              ansible_host: 192.168.68.44
+              guest_name: n8n
+            ct310:
+              ansible_host: 192.168.68.56
+              guest_name: ims-db
+            ct311:
+              ansible_host: 192.168.68.57
+              guest_name: wiki-db
+            ct420:
+              ansible_host: 192.168.68.164
+              guest_name: ansible
+
+        node2_guests:
+          hosts:
+            ct210:
+              ansible_host: 192.168.68.210
+              guest_name: plex
+            ct220:
+              ansible_host: 192.168.68.220
+              guest_name: servarr
+            ct221:
+              ansible_host: 192.168.68.221
+              guest_name: downloaders
+            ct222:
+              ansible_host: 192.168.68.222
+              guest_name: tdarr
+
+        node3_guests:
+          hosts:
+            ct400:
+              ansible_host: 192.168.68.144
+              guest_name: uptime-kuma
+            ct410:
+              ansible_host: 192.168.68.154
+              guest_name: telemetry
+
+    docker_guests:
+      hosts:
+        ct220:
+        ct221:
+        ct222:
+        ct230:
+        ct400:
+        ct410:
+
+    non_docker_guests:
+      hosts:
+        vm103:
+        ct110:
+        ct120:
+        ct130:
+        ct131:
+        ct210:
+        ct300:
+        ct310:
+        ct311:
+        ct420:
+
+    media_guests:
+      hosts:
+        ct210:
+        ct220:
+        ct221:
+        ct222:
+      vars:
+        media_path: /srv/shared/media
+
+    root_managed:
+      hosts:
+        ct110:
+        ct120:
+        ct130:
+        ct131:
+        ct210:
+        ct220:
+        ct221:
+        ct222:
+        ct230:
+        ct300:
+        ct310:
+        ct311:
+        ct400:
+        ct410:
+        ct420:
+      vars:
+        ansible_user: root
+
+    sudo_managed:
+      hosts:
+        vm103:
+      vars:
+        ansible_user: aburnette
+        ansible_become: true
+        ansible_become_method: sudo

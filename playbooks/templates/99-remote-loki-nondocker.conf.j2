@@ -1,0 +1,13 @@
+# 99-remote-loki.conf (non-Docker hosts)
+# Forward all logs to Loki/Promtail syslog receiver over TCP, no filtering.
+
+*.* action(
+  type="omfwd"
+  target="{{ loki_syslog_host }}"
+  port="{{ loki_syslog_port }}"
+  protocol="tcp"
+  KeepAlive="on"
+  template="RSYSLOG_SyslogProtocol23Format"
+)
+
+$PreserveFQDN on
