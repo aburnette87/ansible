@@ -1,0 +1,28 @@
+# Ansible runtime
+*.retry
+ansible.log
+.ansible/
+
+# Python environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local secrets and credentials
+vault-password*
+*.pem
+*.key
+*.secret
+credentials*
+secrets.yml
+
+# Temporary and backup files
+*.tmp
+*.bak
