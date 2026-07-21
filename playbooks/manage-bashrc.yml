@@ -1,0 +1,27 @@
+- name: Manage Bash aliases
+  hosts: proxmox_hosts:root_managed:sudo_managed
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Install managed Bash aliases
+      ansible.builtin.copy:
+        src: ../files/.bash_aliases
+        dest: /root/.bash_aliases
+        owner: root
+        group: root
+        mode: "0644"
+        backup: true
+        validate: "/usr/bin/bash -n %s"
+
+    - name: Ensure root Bash configuration loads aliases
+      ansible.builtin.blockinfile:
+        path: /root/.bashrc
+        marker: "# {mark} ANSIBLE MANAGED BASH ALIASES"
+        block: |
+          if [ -f ~/.bash_aliases ]; then
+              . ~/.bash_aliases
+          fi
+        create: false
+        backup: true
+        validate: "/usr/bin/bash -n %s"
