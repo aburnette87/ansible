@@ -6,7 +6,7 @@
   tasks:
     - name: Install managed Bash aliases
       ansible.builtin.copy:
-        src: ../files/.bash_aliases
+        src: ../files/bash_aliases
         dest: /root/.bash_aliases
         owner: root
         group: root
