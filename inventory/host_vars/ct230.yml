@@ -1,0 +1,3 @@
+inventory_hostname: wiki
+proxmox_node: node1
+alloy_stack: wiki

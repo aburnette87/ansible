@@ -1,0 +1,3 @@
+inventory_hostname: servarr
+proxmox_node: node2
+alloy_stack: servarr

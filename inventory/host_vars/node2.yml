@@ -1,0 +1,2 @@
+proxmox_node: node2
+inventory_hostname: node2

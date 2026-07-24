@@ -1,0 +1,4 @@
+inventory_hostname: wireguard
+proxmox_node: node1
+alloy_stack: wireguard
+  

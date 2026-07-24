@@ -1,0 +1,3 @@
+inventory_hostname: pihole
+proxmox_node: node1
+alloy_stack: pihole

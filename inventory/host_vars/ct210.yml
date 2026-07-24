@@ -1,0 +1,3 @@
+inventory_hostname: plex
+proxmox_node: node2
+alloy_stack: plex

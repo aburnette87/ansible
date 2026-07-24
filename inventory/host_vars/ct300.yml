@@ -1,0 +1,3 @@
+inventory_hostname: n8n
+proxmox_node: node1
+alloy_stack: n8n

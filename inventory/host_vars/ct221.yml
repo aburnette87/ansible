@@ -1,0 +1,3 @@
+inventory_hostname: downloaders
+proxmox_node: node2
+alloy_stack: downloaders

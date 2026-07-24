@@ -1,0 +1,3 @@
+inventory_hostname: zigbee2mqtt
+proxmox_node: node1
+alloy_stack: zigbee2mqtt

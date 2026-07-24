@@ -1,0 +1,3 @@
+inventory_hostname: uptime
+proxmox_node: node3
+alloy_stack: uptime

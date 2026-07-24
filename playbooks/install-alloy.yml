@@ -1,14 +1,48 @@
-- name: Install Grafana Alloy
-  hosts: node1
-  become: true
+- name: Install Alloy
+  hosts: alloy_agents
+  gather_facts: true
 
   tasks:
-    - name: Install and configure Grafana Alloy
+    - name: Render Alloy configuration
+      ansible.builtin.set_fact:
+        rendered_alloy_config: >-
+          {{ lookup(
+              'ansible.builtin.template',
+              playbook_dir ~ '/templates/config.alloy.j2'
+          ) }}
+
+    - name: Install Grafana Alloy
       ansible.builtin.include_role:
         name: grafana.grafana.alloy
       vars:
-        alloy_config: |
-          logging {
-            level  = "info"
-            format = "logfmt"
-          }
+        alloy_config: "{{ rendered_alloy_config }}"
+
+    - name: Add Alloy user to systemd-journal group
+      ansible.builtin.user:
+        name: alloy
+        groups: systemd-journal
+        append: true
+      notify: Restart Alloy
+
+    - name: Add Alloy user to docker group
+      ansible.builtin.user:
+        name: alloy
+        groups: docker
+        append: true
+      when: alloy_docker_logs | default(false) | bool
+      notify: Restart Alloy
+
+    - name: Apply Alloy group membership changes
+      ansible.builtin.meta: flush_handlers
+
+    - name: Enable and start Alloy
+      ansible.builtin.systemd_service:
+        name: alloy
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart Alloy
+      ansible.builtin.systemd_service:
+        name: alloy
+        state: restarted

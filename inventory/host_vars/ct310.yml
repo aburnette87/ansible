@@ -1,0 +1,3 @@
+inventory_hostname: ims-db
+proxmox_node: node1
+alloy_stack: ims-db

@@ -1,0 +1,69 @@
+- name: Install Alloy for Docker log collection
+  hosts: servarr
+  become: true
+  gather_facts: true
+
+  vars:
+    proxmox_node: node2
+    alloy_stack: servarr
+    alloy_loki_url: "http://192.168.68.154:3100/loki/api/v1/push"
+
+  tasks:
+    - name: Install Grafana Alloy
+      ansible.builtin.include_role:
+        name: grafana.grafana.alloy
+      vars:
+        alloy_config: |
+          discovery.docker "containers" {
+            host = "unix:///var/run/docker.sock"
+          }
+
+          discovery.relabel "docker_logs" {
+            targets = []
+
+            rule {
+              source_labels = ["__meta_docker_container_name"]
+              regex         = "/(.*)"
+              target_label  = "service"
+            }
+          }
+
+          loki.source.docker "containers" {
+            host    = "unix:///var/run/docker.sock"
+            targets = discovery.docker.containers.targets
+
+            labels = {
+              host     = "{{ proxmox_node }}",
+              hostname = "{{ ansible_hostname }}",
+              source   = "docker",
+              stack    = "{{ alloy_stack }}",
+            }
+
+            relabel_rules = discovery.relabel.docker_logs.rules
+            forward_to    = [loki.write.local.receiver]
+          }
+
+          loki.write "local" {
+            endpoint {
+              url = "{{ alloy_loki_url }}"
+            }
+          }
+
+    - name: Add Alloy user to Docker group
+      ansible.builtin.user:
+        name: alloy
+        groups: docker
+        append: true
+      notify: Restart Alloy
+
+    - name: Enable and start Alloy
+      ansible.builtin.systemd_service:
+        name: alloy
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart Alloy
+      ansible.builtin.systemd_service:
+        name: alloy
+        state: restarted

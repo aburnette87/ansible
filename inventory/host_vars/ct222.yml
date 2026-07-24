@@ -1,0 +1,3 @@
+inventory_hostname: tdarr
+proxmox_node: node2
+alloy_stack: tdarr

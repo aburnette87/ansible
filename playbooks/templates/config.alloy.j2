@@ -1,0 +1,63 @@
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "docker_logs" {
+  targets = []
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "containers" {
+  host    = "unix:///var/run/docker.sock"
+  targets = discovery.docker.containers.targets
+
+  labels = {
+    host     = "{{ proxmox_node }}",
+    hostname = "{{ alloy_hostname | default(inventory_hostname) }}",
+    source   = "docker",
+  {% if alloy_stack is defined and alloy_stack | length > 0 %}
+    stack    = "{{ alloy_stack }}",
+  {% endif %}
+  }
+
+  relabel_rules = discovery.relabel.docker_logs.rules
+  forward_to    = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "{{ alloy_loki_url }}"
+  }
+}
+
+{% if alloy_journal_logs | default(false) %}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "service_name"
+  }
+}
+
+loki.source.journal "system" {
+  forward_to    = [loki.write.local.receiver]
+  relabel_rules = loki.relabel.journal.rules
+
+  labels = {
+    host     = "{{ proxmox_node }}",
+    hostname = "{{ alloy_hostname | default(inventory_hostname) }}",
+    source   = "journal",
+  {% if alloy_stack is defined and alloy_stack | length > 0 %}
+    stack    = "{{ alloy_stack }}",
+  {% endif %}
+  }
+}
+
+{% endif %}

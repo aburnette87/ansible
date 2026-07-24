@@ -1,0 +1,3 @@
+inventory_hostname: telemetry
+proxmox_node: node3
+alloy_stack: telemetry
