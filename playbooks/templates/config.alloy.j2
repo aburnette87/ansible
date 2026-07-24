@@ -1,3 +1,5 @@
+{% if alloy_docker_logs | default(false) %}
+
 discovery.docker "containers" {
   host = "unix:///var/run/docker.sock"
 }
@@ -29,6 +31,8 @@ loki.source.docker "containers" {
   forward_to    = [loki.write.local.receiver]
 }
 
+{% endif %}
+
 loki.write "local" {
   endpoint {
     url = "{{ alloy_loki_url }}"
@@ -43,6 +47,11 @@ loki.relabel "journal" {
   rule {
     source_labels = ["__journal__systemd_unit"]
     target_label  = "service_name"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
   }
 }
 
