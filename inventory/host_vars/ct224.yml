@@ -1,0 +1,3 @@
+inventory_hostname: tdarr-node-224
+proxmox_node: node3
+alloy_stack: tdarr-node-224
